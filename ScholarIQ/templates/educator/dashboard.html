@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Student Success Overview | Educator Workspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">
+    <h2>Student Success Overview</h2>
+    <span class="page-subtitle">Monitor academic indicators, risk distributions, and support requirements across assigned cohorts.</span>
+  </div>
+  <div>
+    <a href="{{ url_for('educator.support_center') }}" class="btn btn-primary">
+      <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Support Center Workspace
+    </a>
+  </div>
+</div>
+
+<!-- KPI Summary Row -->
+<div class="kpi-grid">
+  <div class="card kpi-card">
+    <span class="kpi-title">Students Monitored</span>
+    <span class="kpi-value">{{ total_students }}</span>
+    <span class="kpi-subtext text-muted">Across 5 Departments</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">Stable Academic Standing</span>
+    <span class="kpi-value text-success">{{ showing_improvement }}</span>
+    <span class="kpi-subtext text-success">Low Risk Signal</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">Requiring Support Attention</span>
+    <span class="kpi-value text-amber" style="color: #D97706;">{{ requiring_attention }}</span>
+    <span class="kpi-subtext text-muted">Moderate & High Signals</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">Average Cohort GPA</span>
+    <span class="kpi-value text-indigo" style="color: #4F46E5;">{{ avg_gpa }}</span>
+    <span class="kpi-subtext text-muted">Scale 0.0 - 4.0</span>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <!-- Risk Distribution Donut Chart -->
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <h4 class="fw-bold mb-1">Support Signal Distribution</h4>
+      <p class="text-muted small mb-3">Model output categories across cohort</p>
+      <div style="height: 240px; position: relative;">
+        <canvas id="riskDonutChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Department Performance Distribution -->
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <h4 class="fw-bold mb-1">Academic Performance Spread</h4>
+      <p class="text-muted small mb-3">GPA & Attendance correlation distribution</p>
+      <div style="height: 240px;">
+        <canvas id="deptPerformanceChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Students Requiring Attention Table -->
+<div class="card p-0">
+  <div class="p-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <h4 class="fw-bold mb-0">Students Requiring Support Attention</h4>
+      <span class="text-muted small">Filter cohort records by academic risk indicators and program</span>
+    </div>
+
+    <!-- Filters Row -->
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <input type="text" id="table-search-input" class="form-control form-control-sm" placeholder="Search student name or ID..." style="width: 200px;">
+      
+      <select id="risk-filter-select" class="form-select form-select-sm" style="width: 150px;">
+        <option value="ALL">All Support Signals</option>
+        <option value="HIGH">High Signal</option>
+        <option value="MODERATE">Moderate Signal</option>
+        <option value="LOW">Low Signal</option>
+      </select>
+
+      <select id="dept-filter-select" class="form-select form-select-sm" style="width: 180px;">
+        <option value="ALL">All Departments</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="Data Science">Data Science</option>
+        <option value="Software Engineering">Software Engineering</option>
+        <option value="Electrical Engineering">Electrical Engineering</option>
+        <option value="Information Technology">Information Technology</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-container border-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Program & Dept</th>
+          <th>Attendance</th>
+          <th>GPA</th>
+          <th>AI Support Signal</th>
+          <th>Last Updated</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr class="student-table-row" 
+            data-name="{{ s.full_name }}" 
+            data-code="{{ s.student_code }}" 
+            data-dept="{{ s.department }}" 
+            data-risk="{{ s.risk_level }}">
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="user-avatar bg-indigo text-white" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                {{ s.full_name[0] }}
+              </div>
+              <div>
+                <div class="fw-semibold text-dark">{{ s.full_name }}</div>
+                <div class="small text-muted">{{ s.student_code }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="small fw-medium text-dark">{{ s.program }}</div>
+            <div class="small text-muted">{{ s.department }}</div>
+          </td>
+          <td>
+            <span class="fw-semibold {% if s.attendance < 75 %}text-danger{% else %}text-dark{% endif %}">
+              {{ s.attendance }}%
+            </span>
+          </td>
+          <td>
+            <span class="fw-bold text-indigo" style="color: #4F46E5;">
+              {{ s.gpa }}
+            </span>
+          </td>
+          <td>
+            {% if s.risk_level == 'HIGH' %}
+              <span class="badge badge-high">HIGH SIGNAL</span>
+            {% elif s.risk_level == 'MODERATE' %}
+              <span class="badge badge-mod">MODERATE SIGNAL</span>
+            {% else %}
+              <span class="badge badge-low">LOW SIGNAL</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ s.last_updated }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('educator.student_detail', student_id=s.id) }}" class="btn btn-outline-indigo btn-sm">
+              View Profile
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    renderRiskDonutChart('riskDonutChart', {{ low_risk }}, {{ mod_risk }}, {{ high_risk }});
+    renderDepartmentBarChart('deptPerformanceChart', 
+      ['Computer Science', 'Data Science', 'Software Eng', 'Electrical Eng', 'Info Tech'], 
+      [45, 32, 28, 20, 15]
+    );
+  });
+</script>
+{% endblock %}

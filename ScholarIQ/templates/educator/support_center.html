@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Student Support Center | Educator Workspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">
+    <h2>Student Support Center</h2>
+    <span class="page-subtitle">Track, update, and resolve academic support interventions across all monitored students.</span>
+  </div>
+</div>
+
+<!-- Support Status Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3 border-start border-4 border-secondary">
+      <span class="small text-muted text-uppercase fw-semibold">Open Support Tickets</span>
+      <span class="fs-2 fw-bold text-dark">{{ open_count }}</span>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 border-start border-4 border-warning">
+      <span class="small text-muted text-uppercase fw-semibold">In Progress</span>
+      <span class="fs-2 fw-bold text-warning">{{ in_progress }}</span>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 border-start border-4 border-success">
+      <span class="small text-muted text-uppercase fw-semibold">Resolved Interventions</span>
+      <span class="fs-2 fw-bold text-success">{{ resolved }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Support Actions List -->
+<div class="card p-0">
+  <div class="p-4 border-bottom">
+    <h4 class="fw-bold mb-0">Active Support Interventions</h4>
+  </div>
+
+  <div class="table-container border-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Category</th>
+          <th>Title & Notes</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Recorded On</th>
+          <th class="text-end">Update Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for action in actions %}
+        <tr>
+          <td>
+            <div class="fw-bold text-dark">{{ action.student.full_name }}</div>
+            <div class="small text-muted">{{ action.student.student_code }}</div>
+          </td>
+          <td>
+            <span class="badge bg-indigo-100 text-indigo-800">{{ action.category }}</span>
+          </td>
+          <td>
+            <div class="fw-semibold text-dark">{{ action.title }}</div>
+            <div class="small text-muted" style="max-width: 320px;">{{ action.notes or 'No notes recorded.' }}</div>
+          </td>
+          <td>
+            {% if action.priority == 'HIGH' %}
+              <span class="badge bg-danger">HIGH</span>
+            {% elif action.priority == 'MEDIUM' %}
+              <span class="badge bg-warning text-dark">MEDIUM</span>
+            {% else %}
+              <span class="badge bg-secondary">LOW</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if action.status == 'RESOLVED' %}bg-success{% elif action.status == 'IN_PROGRESS' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+              {{ action.status }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ action.created_at.strftime('%b %d, %Y') }}</td>
+          <td class="text-end">
+            <form method="POST" action="{{ url_for('educator.update_support_status', action_id=action.id) }}" class="d-inline-flex gap-1">
+              <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 130px;">
+                <option value="OPEN" {% if action.status == 'OPEN' %}selected{% endif %}>OPEN</option>
+                <option value="IN_PROGRESS" {% if action.status == 'IN_PROGRESS' %}selected{% endif %}>IN_PROGRESS</option>
+                <option value="RESOLVED" {% if action.status == 'RESOLVED' %}selected{% endif %}>RESOLVED</option>
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

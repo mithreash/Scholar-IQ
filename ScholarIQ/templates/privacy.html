@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy | Student Success AI{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 900px;">
+  <div class="mb-4">
+    <h1 class="fw-bold mb-2">Data Privacy & Governance</h1>
+    <p class="lead text-secondary">How Student Success AI protects student privacy and handles academic records.</p>
+  </div>
+
+  <div class="card p-4 mb-4">
+    <h3 class="fw-bold mb-3">1. Scope of Collected Academic Data</h3>
+    <p class="text-secondary">
+      Student Success AI uses synthetic demonstration data representing anonymized academic records (attendance percentage, cumulative GPA, internal assessment scores, assignment submission rates, and course enrollment load).
+    </p>
+  </div>
+
+  <div class="card p-4 mb-4">
+    <h3 class="fw-bold mb-3">2. Data Security & Storage</h3>
+    <p class="text-secondary">
+      All user passwords are encrypted using secure PBKDF2 password hashing. Session state is managed through secure HTTP cookies, and role-based access control enforces strict data isolation between Students, Educators, and Administrators.
+    </p>
+  </div>
+</div>
+{% endblock %}

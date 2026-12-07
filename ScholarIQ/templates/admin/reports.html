@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Export & Reports | Admin Control Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">
+    <h2>Export & Report Builder</h2>
+    <span class="page-subtitle">Generate institutional summary reports and export complete student datasets.</span>
+  </div>
+  <div>
+    <button onclick="window.print()" class="btn btn-secondary me-2">
+      <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      Print Formatted Report
+    </button>
+    <a href="{{ url_for('api.export_csv') }}" class="btn btn-primary">
+      <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Download CSV
+    </a>
+  </div>
+</div>
+
+<div class="card p-4">
+  <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+    <div>
+      <h3 class="fw-bold mb-1">Student Success AI — Institutional Report Summary</h3>
+      <div class="text-muted small">Generated on: <span id="report-date"></span></div>
+    </div>
+    <div class="brand-icon">SS</div>
+  </div>
+
+  <div class="table-container border-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student Code</th>
+          <th>Student Name</th>
+          <th>Program</th>
+          <th>Attendance</th>
+          <th>GPA</th>
+          <th>AI Support Signal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        {% set pred = s.latest_prediction %}
+        {% set rec = s.latest_academic_record %}
+        <tr>
+          <td>{{ s.student_code }}</td>
+          <td class="fw-bold">{{ s.full_name }}</td>
+          <td>{{ s.program }}</td>
+          <td>{{ rec.attendance_pct if rec else 'N/A' }}%</td>
+          <td>{{ rec.current_gpa if rec else 'N/A' }}</td>
+          <td>
+            <span class="badge {% if pred and pred.risk_level == 'HIGH' %}badge-high{% elif pred and pred.risk_level == 'MODERATE' %}badge-mod{% else %}badge-low{% endif %}">
+              {{ pred.risk_level if pred else 'LOW' }} SIGNAL
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const el = document.getElementById('report-date');
+    if (el) el.textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  });
+</script>
+{% endblock %}

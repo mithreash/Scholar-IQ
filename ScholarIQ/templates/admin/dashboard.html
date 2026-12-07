@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Institution Analytics | Admin Control Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">
+    <h2>Institution Analytics Dashboard</h2>
+    <span class="page-subtitle">Macro-level intelligence metrics across all academic departments, student cohorts, and ML risk categories.</span>
+  </div>
+  <div>
+    <a href="{{ url_for('admin.model_intelligence') }}" class="btn btn-primary">
+      <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Model Intelligence Audit
+    </a>
+  </div>
+</div>
+
+<!-- Key Macro Stats -->
+<div class="kpi-grid">
+  <div class="card kpi-card">
+    <span class="kpi-title">Total Enrolled Students</span>
+    <span class="kpi-value text-dark">{{ total_students }}</span>
+    <span class="kpi-subtext text-muted">Across All Programs</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">Platform Registered Users</span>
+    <span class="kpi-value text-indigo" style="color: #4F46E5;">{{ total_users }}</span>
+    <span class="kpi-subtext text-muted">Students, Educators, Admins</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">Departments Tracked</span>
+    <span class="kpi-value text-dark">{{ dept_counts | length }}</span>
+    <span class="kpi-subtext text-muted">Active Faculties</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">High Support Signal Rate</span>
+    <span class="kpi-value text-danger">
+      {{ ((risk_counts.HIGH / (total_students or 1)) * 100) | round(1) }}%
+    </span>
+    <span class="kpi-subtext text-muted">Requires Priority Action</span>
+  </div>
+</div>
+
+<!-- Department Breakdown Grid -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <h4 class="fw-bold mb-1">Students by Department</h4>
+      <p class="text-muted small mb-3">Enrolled student volume across faculties</p>
+      <div style="height: 260px;">
+        <canvas id="adminDeptChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <h4 class="fw-bold mb-1">Institutional Support Signal Breakdown</h4>
+      <p class="text-muted small mb-3">Classified risk levels across overall student population</p>
+      <div style="height: 260px;">
+        <canvas id="adminRiskChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Department Detail Table -->
+<div class="card p-0">
+  <div class="p-4 border-bottom">
+    <h4 class="fw-bold mb-0">Department Enrollment & Standing Breakdown</h4>
+  </div>
+
+  <div class="table-container border-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Department Name</th>
+          <th>Total Students</th>
+          <th>Distribution %</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dept, count in dept_counts.items() %}
+        <tr>
+          <td class="fw-semibold text-dark">{{ dept }}</td>
+          <td class="fw-bold text-indigo">{{ count }}</td>
+          <td>
+            {% set pct = ((count / (total_students or 1)) * 100) | round(1) %}
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height: 6px;">
+                <div class="progress-bar bg-indigo" style="width: {{ pct }}%;"></div>
+              </div>
+              <span class="small text-muted">{{ pct }}%</span>
+            </div>
+          </td>
+          <td><span class="badge bg-success">Active Tracking</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const deptLabels = {{ dept_counts.keys() | list | tojson }};
+    const deptCounts = {{ dept_counts.values() | list | tojson }};
+    renderDepartmentBarChart('adminDeptChart', deptLabels, deptCounts);
+
+    const lowCount = {{ risk_counts.LOW }};
+    const modCount = {{ risk_counts.MODERATE }};
+    const highCount = {{ risk_counts.HIGH }};
+    renderRiskDonutChart('adminRiskChart', lowCount, modCount, highCount);
+  });
+</script>
+{% endblock %}

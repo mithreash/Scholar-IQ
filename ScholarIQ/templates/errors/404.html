@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found | Student Success AI{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-1 fw-extrabold text-indigo" style="color: #4F46E5;">404</h1>
+  <h2 class="fw-bold mb-3">Page Not Found</h2>
+  <p class="text-secondary mb-4">The requested student resource or analytics page could not be located.</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return to Workspace Home</a>
+</div>
+{% endblock %}

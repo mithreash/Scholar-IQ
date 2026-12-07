@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}User Management | Admin Control Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">
+    <h2>User Management</h2>
+    <span class="page-subtitle">View and manage registered account credentials, roles, and access levels.</span>
+  </div>
+</div>
+
+<div class="card p-0">
+  <div class="p-4 border-bottom d-flex align-items-center justify-content-between">
+    <h4 class="fw-bold mb-0">Platform Accounts</h4>
+    <span class="badge bg-indigo-100 text-indigo-800">{{ users | length }} Registered Users</span>
+  </div>
+
+  <div class="table-container border-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Created Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="fw-bold text-dark">{{ u.full_name }}</td>
+          <td>{{ u.email }}</td>
+          <td>
+            <span class="badge {% if u.role == 'admin' %}bg-danger{% elif u.role == 'educator' %}bg-indigo{% else %}bg-secondary{% endif %}">
+              {{ u.role | uppercase }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

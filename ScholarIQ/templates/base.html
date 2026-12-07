@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ScholarIQ — Student Success Intelligence Platform{% endblock %}</title>
+  
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5 CSS for grid/flex utility helpers -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Custom Design System CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/design_system.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Demo Data Banner Indicator -->
+  <div class="demo-banner">
+    <div>
+      <span class="demo-chip">DEMO MODE</span>
+      <span>ScholarIQ Platform operating on <strong>Synthetic Institutional Dataset</strong>.</span>
+    </div>
+    <div class="d-none d-md-block">
+      <a href="{{ url_for('main.responsible_ai') }}" class="text-decoration-underline text-indigo-900 font-weight-medium">Responsible AI Policy</a>
+    </div>
+  </div>
+
+  {% if current_user.is_authenticated %}
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <a href="{{ url_for('main.index') }}" class="brand-logo text-decoration-none">
+        <div class="brand-icon">SIQ</div>
+        <div class="brand-text">
+          <span>ScholarIQ</span>
+          <span class="brand-subtitle">Student Success AI</span>
+        </div>
+      </a>
+
+      <ul class="nav-menu">
+        {% if current_user.role == 'student' %}
+        <li>
+          <a href="{{ url_for('student.dashboard') }}" class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            Academic Dashboard
+          </a>
+        </li>
+        {% endif %}
+
+        {% if current_user.role in ['educator', 'admin'] %}
+        <li>
+          <a href="{{ url_for('educator.dashboard') }}" class="nav-link {% if request.endpoint == 'educator.dashboard' %}active{% endif %}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            Student Overview
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('educator.support_center') }}" class="nav-link {% if request.endpoint == 'educator.support_center' %}active{% endif %}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            Support Center
+          </a>
+        </li>
+        {% endif %}
+
+        {% if current_user.role == 'admin' %}
+        <li class="nav-item-header mt-3 mb-1 text-uppercase text-muted px-2" style="font-size: 0.7rem; font-weight: 700;">Administration</li>
+        <li>
+          <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Institution Analytics
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('admin.model_intelligence') }}" class="nav-link {% if request.endpoint == 'admin.model_intelligence' %}active{% endif %}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Model Intelligence
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('admin.data_quality') }}" class="nav-link {% if request.endpoint == 'admin.data_quality' %}active{% endif %}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Data Quality Audit
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('admin.reports') }}" class="nav-link {% if request.endpoint == 'admin.reports' %}active{% endif %}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Export & Reports
+          </a>
+        </li>
+        {% endif %}
+
+        <li class="nav-item-header mt-3 mb-1 text-uppercase text-muted px-2" style="font-size: 0.7rem; font-weight: 700;">Governance</li>
+        <li>
+          <a href="{{ url_for('main.responsible_ai') }}" class="nav-link {% if request.endpoint == 'main.responsible_ai' %}active{% endif %}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            Responsible AI
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar">{{ current_user.full_name[0] }}</div>
+          <div class="user-info">
+            <span class="user-name">{{ current_user.full_name }}</span>
+            <span class="user-role-badge">{{ current_user.role }}</span>
+          </div>
+          <a href="{{ url_for('auth.logout') }}" class="ms-auto text-secondary p-1" title="Log Out">
+            <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div class="d-flex align-items-center gap-3">
+          <button id="sidebar-toggle" class="btn btn-secondary btn-sm d-lg-none" aria-label="Toggle Navigation">
+            <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          
+          <div class="header-search">
+            <svg class="header-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="global-search-input" placeholder="Search student name, ID, or program..." autocomplete="off">
+            <div id="search-results" class="position-absolute bg-white border rounded-3 shadow-lg w-100 mt-1" style="z-index: 100; max-height: 300px; overflow-y: auto;"></div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <a href="{{ url_for('api.export_csv') }}" class="btn btn-secondary btn-sm">
+            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export Data (CSV)
+          </a>
+        </div>
+      </header>
+
+      <!-- Flash Notifications Container -->
+      <div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category if category != 'error' else 'danger' }} shadow-sm border-0 alert-dismissible fade show mb-2" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- Content Body -->
+      <main class="content-body">
+        {% block content %}{% endblock %}
+      </main>
+
+    </div>
+  </div>
+  {% else %}
+    <!-- Guest Layout (Landing & Auth Pages) -->
+    {% block guest_content %}{% endblock %}
+  {% endif %}
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+  <!-- App JS -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

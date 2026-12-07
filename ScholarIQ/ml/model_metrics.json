@@ -1,0 +1,186 @@
+{
+  "selected_model": "Logistic Regression",
+  "version": "1.0.0",
+  "training_date": "2026-09-29 04:09:33 UTC",
+  "dataset_info": {
+    "total_samples": 250,
+    "training_samples": 200,
+    "testing_samples": 50,
+    "feature_count": 10,
+    "features": [
+      "attendance_pct",
+      "prev_gpa",
+      "current_gpa",
+      "internal_assessment",
+      "assignment_completion",
+      "study_consistency",
+      "failed_subjects",
+      "participation",
+      "semester_performance",
+      "subject_load"
+    ],
+    "data_quality_audit": {
+      "total_records": 250,
+      "missing_values": {
+        "attendance_pct": 0,
+        "prev_gpa": 0,
+        "current_gpa": 0,
+        "internal_assessment": 0,
+        "assignment_completion": 0,
+        "study_consistency": 0,
+        "failed_subjects": 0,
+        "participation": 0,
+        "semester_performance": 0,
+        "subject_load": 0
+      },
+      "clean_records": 250,
+      "completeness_pct": 100.0
+    }
+  },
+  "comparison": {
+    "Random Forest": {
+      "accuracy": 0.88,
+      "precision": 0.8818,
+      "recall": 0.88,
+      "f1_score": 0.8794,
+      "roc_auc": 0.9713,
+      "confusion_matrix": [
+        [
+          21,
+          1,
+          0
+        ],
+        [
+          3,
+          23,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "feature_importance": {
+        "attendance_pct": 0.1545,
+        "prev_gpa": 0.0464,
+        "current_gpa": 0.2261,
+        "internal_assessment": 0.0691,
+        "assignment_completion": 0.0791,
+        "study_consistency": 0.0928,
+        "failed_subjects": 0.0667,
+        "participation": 0.0265,
+        "semester_performance": 0.2298,
+        "subject_load": 0.0091
+      }
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.78,
+      "precision": 0.815,
+      "recall": 0.78,
+      "f1_score": 0.7915,
+      "roc_auc": 0.9261,
+      "confusion_matrix": [
+        [
+          18,
+          4,
+          0
+        ],
+        [
+          4,
+          20,
+          3
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "feature_importance": {
+        "attendance_pct": 0.1649,
+        "prev_gpa": 0.043,
+        "current_gpa": 0.4238,
+        "internal_assessment": 0.0492,
+        "assignment_completion": 0.0991,
+        "study_consistency": 0.0346,
+        "failed_subjects": 0.0012,
+        "participation": 0.0223,
+        "semester_performance": 0.1581,
+        "subject_load": 0.0037
+      }
+    },
+    "Logistic Regression": {
+      "accuracy": 0.94,
+      "precision": 0.9472,
+      "recall": 0.94,
+      "f1_score": 0.9402,
+      "roc_auc": 0.9952,
+      "confusion_matrix": [
+        [
+          22,
+          0,
+          0
+        ],
+        [
+          3,
+          24,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "feature_importance": {
+        "attendance_pct": 0.9043,
+        "prev_gpa": 0.1157,
+        "current_gpa": 0.956,
+        "internal_assessment": 0.8158,
+        "assignment_completion": 0.9002,
+        "study_consistency": 0.9767,
+        "failed_subjects": 0.9378,
+        "participation": 0.4166,
+        "semester_performance": 0.7325,
+        "subject_load": 0.2331
+      }
+    }
+  },
+  "selected_model_metrics": {
+    "accuracy": 0.94,
+    "precision": 0.9472,
+    "recall": 0.94,
+    "f1_score": 0.9402,
+    "roc_auc": 0.9952,
+    "confusion_matrix": [
+      [
+        22,
+        0,
+        0
+      ],
+      [
+        3,
+        24,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "feature_importance": {
+      "attendance_pct": 0.9043,
+      "prev_gpa": 0.1157,
+      "current_gpa": 0.956,
+      "internal_assessment": 0.8158,
+      "assignment_completion": 0.9002,
+      "study_consistency": 0.9767,
+      "failed_subjects": 0.9378,
+      "participation": 0.4166,
+      "semester_performance": 0.7325,
+      "subject_load": 0.2331
+    }
+  }
+}

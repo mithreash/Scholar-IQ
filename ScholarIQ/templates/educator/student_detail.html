@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Student Intelligence Profile — {{ student.full_name }} | Student Success AI{% endblock %}
+
+{% block content %}
+<!-- Page Header Navigation -->
+<div class="mb-3">
+  <a href="{{ url_for('educator.dashboard') }}" class="small text-decoration-none text-muted fw-semibold">
+    ← Back to Student Overview
+  </a>
+</div>
+
+<!-- Student Header Card -->
+<div class="card p-4 mb-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="user-avatar bg-indigo text-white fs-3" style="width: 56px; height: 56px;">
+        {{ student.full_name[0] }}
+      </div>
+      <div>
+        <h2 class="fw-bold mb-1">{{ student.full_name }}</h2>
+        <div class="text-muted small">
+          ID: <strong>{{ student.student_code }}</strong> • {{ student.program }} • Semester {{ student.semester }} (Year {{ student.year }})
+        </div>
+        <div class="text-muted small">Department: {{ student.department }} • Email: {{ student.email }}</div>
+      </div>
+    </div>
+
+    <div>
+      {% if prediction.risk_level == 'HIGH' %}
+        <span class="badge badge-high p-2 fs-6">HIGH SUPPORT SIGNAL</span>
+      {% elif prediction.risk_level == 'MODERATE' %}
+        <span class="badge badge-mod p-2 fs-6">MODERATE SUPPORT SIGNAL</span>
+      {% else %}
+        <span class="badge badge-low p-2 fs-6">LOW SUPPORT SIGNAL</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- AI Early Warning Banner -->
+<div class="card p-4 mb-4 border-start border-4 {% if prediction.risk_level == 'HIGH' %}border-danger bg-danger-subtle{% elif prediction.risk_level == 'MODERATE' %}border-warning bg-warning-subtle{% else %}border-success bg-success-subtle{% endif %}">
+  <div class="d-flex align-items-start gap-3">
+    <div class="p-2 bg-white rounded-circle shadow-sm">
+      <svg style="width: 24px; height: 24px; color: #4F46E5;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    <div>
+      <h4 class="fw-bold mb-1 text-dark">AI Early Support Indicator Assessment</h4>
+      <p class="mb-0 text-dark opacity-75">
+        The Machine Learning model identifies patterns associated with increased academic-support needs (Model Confidence: <strong>{{ (prediction.confidence * 100) | round(1) }}%</strong>).
+        This output serves as a decision-support signal for educators and should be interpreted alongside institutional context.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Academic Snapshot Cards Grid -->
+<div class="kpi-grid mb-4">
+  <div class="card kpi-card">
+    <span class="kpi-title">Current GPA</span>
+    <span class="kpi-value text-indigo" style="color: #4F46E5;">{{ record.current_gpa }}</span>
+    <span class="kpi-subtext">Prior Term: {{ record.prev_gpa }}</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">Attendance Rate</span>
+    <span class="kpi-value text-dark">{{ record.attendance_pct }}%</span>
+    <span class="kpi-subtext">Benchmark: 85.0%</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">Assignment Submission</span>
+    <span class="kpi-value text-dark">{{ record.assignment_completion }}%</span>
+    <span class="kpi-subtext">LMS Records</span>
+  </div>
+
+  <div class="card kpi-card">
+    <span class="kpi-title">Course Backlogs</span>
+    <span class="kpi-value {% if record.failed_subjects > 0 %}text-danger{% else %}text-dark{% endif %}">
+      {{ record.failed_subjects }}
+    </span>
+    <span class="kpi-subtext">Unresolved Failures</span>
+  </div>
+</div>
+
+<!-- Explainable AI (XAI) Section -->
+<div class="card p-4 mb-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h4 class="fw-bold mb-1">Why did the model generate this signal?</h4>
+      <p class="text-muted small mb-0">Feature importance breakdown and factor impact score on current support classification.</p>
+    </div>
+    <span class="badge bg-indigo-100 text-indigo-800 fw-semibold">Explainable AI (XAI)</span>
+  </div>
+
+  {% if explanation %}
+    <div class="p-3 bg-light rounded-3 mb-4 border">
+      <div class="fw-semibold text-dark mb-1">Model Synthesis Narrative:</div>
+      <p class="text-secondary mb-0 small">{{ explanation.narrative }}</p>
+    </div>
+
+    <!-- Feature Impact Bars List -->
+    <div class="explain-bars-container">
+      {% for item in explanation.contributions %}
+      <div class="explain-feature-row">
+        <div class="explain-feature-header">
+          <span class="text-dark fw-semibold">{{ item.label }}</span>
+          <span class="{% if item.impact_type == 'negative' %}text-danger{% elif item.impact_type == 'positive' %}text-success{% else %}text-muted{% endif %} fw-bold">
+            Score: {{ item.value }} (Impact: {{ item.impact_score }})
+          </span>
+        </div>
+        
+        <div class="explain-bar-track">
+          {% set width_pct = (item.importance_weight * 300) | round(0) %}
+          {% set width_pct = [width_pct, 100] | min %}
+          {% set width_pct = [width_pct, 15] | max %}
+          <div class="explain-bar-fill {% if item.impact_type == 'negative' %}fill-negative{% elif item.impact_type == 'positive' %}fill-positive{% else %}fill-neutral{% endif %}" 
+               style="width: {{ width_pct }}%;"></div>
+        </div>
+        <div class="small text-muted mt-1" style="font-size: 0.78rem;">{{ item.explanation }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- Educator Intervention & Support History Grid -->
+<div class="row g-4">
+  <!-- Record Support Action Form -->
+  <div class="col-lg-5">
+    <div class="card h-100 p-4">
+      <h4 class="fw-bold mb-3">Log Academic Support Action</h4>
+      
+      <form method="POST" action="{{ url_for('educator.create_support_action') }}">
+        <input type="hidden" name="student_id" value="{{ student.id }}">
+
+        <div class="mb-3">
+          <label for="category" class="form-label small fw-semibold text-secondary">Support Category</label>
+          <select class="form-select form-select-sm" id="category" name="category" required>
+            <option value="Attendance Support">Attendance Support</option>
+            <option value="Academic Tutoring">Academic Tutoring</option>
+            <option value="Assignment Plan">Structured Completion Plan</option>
+            <option value="Performance Review">Performance Review Session</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="priority" class="form-label small fw-semibold text-secondary">Priority Level</label>
+          <select class="form-select form-select-sm" id="priority" name="priority">
+            <option value="MEDIUM">Medium Priority</option>
+            <option value="HIGH">High Priority</option>
+            <option value="LOW">Low Priority</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="title" class="form-label small fw-semibold text-secondary">Action Title</label>
+          <input type="text" class="form-control form-control-sm" id="title" name="title" placeholder="e.g., 1-on-1 Consultation on Calculus II" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="notes" class="form-label small fw-semibold text-secondary">Educator Notes</label>
+          <textarea class="form-control form-control-sm" id="notes" name="notes" rows="3" placeholder="Log observations, agreed milestones, or recommended learning resources..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Record Action</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Timeline of Recorded Interventions -->
+  <div class="col-lg-7">
+    <div class="card h-100 p-4">
+      <h4 class="fw-bold mb-3">Support Action History</h4>
+
+      {% if support_actions %}
+        <div class="d-flex flex-column gap-3">
+          {% for action in support_actions %}
+          <div class="p-3 bg-light rounded-3 border border-start border-4 {% if action.priority == 'HIGH' %}border-danger{% else %}border-indigo{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold text-dark">{{ action.title }}</span>
+              <span class="badge {% if action.status == 'RESOLVED' %}bg-success{% elif action.status == 'IN_PROGRESS' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                {{ action.status }}
+              </span>
+            </div>
+            <div class="small text-muted mb-2">Category: {{ action.category }} • Recorded: {{ action.created_at.strftime('%b %d, %Y') }}</div>
+            {% if action.notes %}
+              <p class="small text-secondary mb-0 border-top pt-2 mt-1">{{ action.notes }}</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-4 text-muted">
+          <svg style="width: 32px; height: 32px;" class="mb-2 text-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <div class="small">No support actions recorded yet for this student.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

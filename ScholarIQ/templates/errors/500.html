@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error | Student Success AI{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-1 fw-extrabold text-danger">500</h1>
+  <h2 class="fw-bold mb-3">Internal System Error</h2>
+  <p class="text-secondary mb-4">An unexpected issue occurred on the backend server. The event has been logged for system auditing.</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return to Workspace Home</a>
+</div>
+{% endblock %}
